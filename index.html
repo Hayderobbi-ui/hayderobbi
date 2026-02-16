@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🥚 Egg Cooking Simulator 3000 🍳</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Comic+Neue:wght@700&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Comic Neue', cursive;
+  background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.game-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+  text-align: center;
+}
+
+h1 {
+  font-family: 'Fredoka One', cursive;
+  font-size: 2.5em;
+  color: #d35400;
+  text-shadow: 3px 3px 0 #f39c12;
+  margin: 20px 0;
+  animation: bounce 0.6s infinite alternate;
+}
+
+@keyframes bounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-10px); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  25% { transform: translateX(-10px) rotate(-5deg); }
+  75% { transform: translateX(10px) rotate(5deg); }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@keyframes explode {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(2.5); opacity: 0.7; }
+  100% { transform: scale(0); opacity: 0; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  33% { transform: translateY(-15px) rotate(5deg); }
+  66% { transform: translateY(-5px) rotate(-3deg); }
+}
+
+@keyframes sizzle {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(1.05); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.egg-stage {
+  width: 200px;
+  height: 260px;
+  margin: 20px auto;
+  position: relative;
+  animation: float 3s ease-in-out infinite;
+}
+
+.egg-body {
+  width: 160px;
+  height: 200px;
+  background: #FFF5E6;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  margin: 0 auto;
+  position: relative;
+  box-shadow: inset -10px -10px 20px rgba(0,0,0,0.1), 5px 5px 15px rgba(0,0,0,0.2);
+  border: 3px solid #e8d5b7;
+  transition: all 0.3s;
+}
+
+.egg-body.cracked {
+  background: linear-gradient(180deg, #FFF5E6 60%, #FFA500 100%);
+}
+
+.egg-body.cooked {
+  background: linear-gradient(180deg, #fff 40%, #FFD700 100%);
+  border-radius: 50%;
+  width: 200px;
+  height: 180px;
+}
+
+.egg-body.burnt {
+  background: linear-gradient(180deg, #333 40%, #111 100%);
+  border-radius: 50%;
+  width: 200px;
+  height: 180px;
+}
+
+.egg-body.frozen {
+  background: linear-gradient(180deg, #b3e5fc 40%, #4fc3f7 100%);
+  border: 3px solid #81d4fa;
+}
+
+.egg-face {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 40px;
+  transition: all 0.3s;
+}
+
+.speech-bubble {
+  background: white;
+  border-radius: 20px;
+  padding: 15px 20px;
+  position: relative;
+  margin: 20px auto;
+  max-width: 400px;
+  font-size: 1.2em;
+  font-weight: bold;
+  color: #333;
+  box-shadow: 3px 3px 10px rgba(0,0,0,0.15);
+  animation: fadeInUp 0.5s;
+  min-height: 60px;
+}
+
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 10px solid transparent;
+  border-bottom-color: white;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  justify-content: center;
+  margin: 25px 0;
+  animation: fadeInUp 0.5s;
+}
+
+.choice-btn {
+  padding: 15px 25px;
+  font-family: 'Comic Neue', cursive;
+  font-size: 1.1em;
+  font-weight: bold;
+  border: 3px solid #d35400;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: white;
+  color: #333;
+  min-width: 180px;
+  position: relative;
+  overflow: hidden;
+}
+
+.choice-btn:hover {
+  transform: scale(1.08) rotate(-1deg);
+  background: #f39c12;
+  color: white;
+  box-shadow: 0 5px 20px rgba(211, 84, 0, 0.4);
+}
+
+.choice-btn:active {
+  transform: scale(0.95);
+}
+
+.choice-btn .emoji {
+  font-size: 1.8em;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.score-display {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.3em;
+  color: #8e44ad;
+  background: rgba(255,255,255,0.7);
+  padding: 8px 20px;
+  border-radius: 30px;
+  display: inline-block;
+  margin: 10px;
+}
+
+.narrator {
+  font-style: italic;
+  color: #7f8c8d;
+  font-size: 0.95em;
+  margin: 10px 0;
+  animation: fadeInUp 0.5s;
+}
+
+.particles {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.particle {
+  position: absolute;
+  font-size: 2em;
+  animation: particleFall 2s ease-in forwards;
+}
+
+@keyframes particleFall {
+  0% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translateY(100vh) rotate(720deg) scale(0); }
+}
+
+.timer-bar {
+  width: 100%;
+  height: 20px;
+  background: #ddd;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 15px 0;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.timer-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2ecc71, #f1c40f, #e74c3c);
+  border-radius: 10px;
+  transition: width 0.1s linear;
+}
+
+.result-card {
+  background: white;
+  border-radius: 25px;
+  padding: 30px;
+  margin: 20px auto;
+  max-width: 500px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  animation: fadeInUp 0.5s;
+}
+
+.result-card h2 {
+  font-family: 'Fredoka One', cursive;
+  font-size: 2em;
+  margin-bottom: 15px;
+}
+
+.stars {
+  font-size: 2.5em;
+  margin: 15px 0;
+}
+
+.cooking-area {
+  background: rgba(0,0,0,0.05);
+  border-radius: 20px;
+  padding: 20px;
+  margin: 15px 0;
+  min-height: 300px;
+  position: relative;
+}
+
+.pan {
+  width: 250px;
+  height: 60px;
+  background: linear-gradient(180deg, #555, #333);
+  border-radius: 0 0 50% 50%;
+  margin: 0 auto;
+  position: relative;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.pan::after {
+  content: '';
+  width: 80px;
+  height: 15px;
+  background: linear-gradient(90deg, #8B4513, #654321);
+  position: absolute;
+  right: -75px;
+  top: 10px;
+  border-radius: 0 10px 10px 0;
+}
+
+.pan-surface {
+  width: 230px;
+  height: 20px;
+  background: linear-gradient(180deg, #444, #222);
+  border-radius: 50%;
+  margin: 0 auto;
+  position: relative;
+  top: -10px;
+}
+
+.fire {
+  position: absolute;
+  bottom: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 2em;
+  animation: sizzle 0.3s infinite;
+}
+
+.mini-egg {
+  width: 80px;
+  height: 60px;
+  position: absolute;
+  top: -50px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 3em;
+}
+
+.flip-instruction {
+  font-size: 1.5em;
+  font-weight: bold;
+  color: #e74c3c;
+  animation: bounce 0.4s infinite alternate;
+}
+
+.progress-dots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #ddd;
+  transition: all 0.3s;
+}
+
+.dot.active {
+  background: #f39c12;
+  transform: scale(1.3);
+}
+
+.dot.done {
+  background: #2ecc71;
+}
+
+.hidden { display: none; }
+
+.screen { animation: fadeInUp 0.4s; }
+
+/* Mini-game button mash */
+.mash-btn {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  font-size: 3em;
+  border: 5px solid #e74c3c;
+  background: linear-gradient(145deg, #ff6b6b, #e74c3c);
+  color: white;
+  cursor: pointer;
+  margin: 20px auto;
+  display: block;
+  transition: transform 0.1s;
+  box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+}
+
+.mash-btn:active {
+  transform: scale(0.9);
+  box-shadow: 0 2px 5px rgba(231, 76, 60, 0.4);
+}
+
+.commentary {
+  background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 15px;
+  font-size: 1em;
+  margin: 10px auto;
+  max-width: 400px;
+  animation: fadeInUp 0.3s;
+}
+
+.title-egg {
+  font-size: 5em;
+  animation: float 2s ease-in-out infinite;
+  display: inline-block;
+}
+
+.subtitle {
+  color: #e67e22;
+  font-size: 1.2em;
+  margin-bottom: 20px;
+}
+
+.ingredient-shelf {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+
+.ingredient {
+  font-size: 2.5em;
+  cursor: pointer;
+  transition: all 0.2s;
+  padding: 10px;
+  border-radius: 15px;
+  background: rgba(255,255,255,0.5);
+}
+
+.ingredient:hover {
+  transform: scale(1.3) rotate(10deg);
+  background: rgba(255,255,255,0.9);
+}
+
+.ingredient.selected {
+  background: #2ecc71;
+  transform: scale(1.2);
+  box-shadow: 0 0 20px rgba(46, 204, 113, 0.5);
+}
+</style>
+</head>
+<body>
+
+<div class="game-container" id="game">
+  <!-- Screen: Title -->
+  <div id="screen-title" class="screen">
+    <div class="title-egg">🥚</div>
+    <h1>EGG COOKING SIMULATOR 3000</h1>
+    <p class="subtitle">The world's most unnecessary cooking game</p>
+    <p class="narrator">"Over 0 professional chefs recommend this game!"</p>
+    <br>
+    <div class="choices">
+      <button class="choice-btn" onclick="startGame()">
+        <span class="emoji">🍳</span>
+        Start Cooking!
+      </button>
+    </div>
+    <p class="narrator">⚠️ No real eggs were harmed in the making of this game.<br>Several imaginary ones, however, did not make it.</p>
+  </div>
+
+  <!-- Dynamic game screens rendered by JS -->
+  <div id="screen-game" class="screen hidden"></div>
+</div>
+
+<div class="particles" id="particles"></div>
+
+<script>
+const gameEl = document.getElementById('screen-game');
+const titleEl = document.getElementById('screen-title');
+const particlesEl = document.getElementById('particles');
+
+let state = {
+  step: 0,
+  eggName: '',
+  eggMood: '😐',
+  crackMethod: '',
+  cookMethod: '',
+  seasoning: '',
+  flipScore: 0,
+  totalScore: 0,
+  doneness: 50,
+  commentary: [],
+  selectedIngredients: []
+};
+
+const eggNames = ['Gerald', 'Egg-ward', 'Shelley', 'Benedict', 'Humpty', 'Yolko Ono', 'Egg Sheeran', 'Cluck Norris'];
+
+function spawnParticles(emojis, count = 15) {
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    p.style.left = Math.random() * 100 + '%';
+    p.style.top = -50 + 'px';
+    p.style.animationDelay = Math.random() * 1 + 's';
+    p.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+    particlesEl.appendChild(p);
+    setTimeout(() => p.remove(), 4000);
+  }
+}
+
+function startGame() {
+  state = {
+    step: 0,
+    eggName: eggNames[Math.floor(Math.random() * eggNames.length)],
+    eggMood: '😐',
+    crackMethod: '',
+    cookMethod: '',
+    seasoning: '',
+    flipScore: 0,
+    totalScore: 0,
+    doneness: 50,
+    commentary: [],
+    selectedIngredients: []
+  };
+  titleEl.classList.add('hidden');
+  gameEl.classList.remove('hidden');
+  spawnParticles(['🥚', '🍳', '🐣', '🐔']);
+  showStep();
+}
+
+function showStep() {
+  switch(state.step) {
+    case 0: stepPickEgg(); break;
+    case 1: stepMotivateEgg(); break;
+    case 2: stepCrackEgg(); break;
+    case 3: stepCrackMiniGame(); break;
+    case 4: stepChooseCookMethod(); break;
+    case 5: stepCookMiniGame(); break;
+    case 6: stepSeasoning(); break;
+    case 7: stepPlating(); break;
+    case 8: stepResult(); break;
+  }
+}
+
+function nextStep() {
+  state.step++;
+  showStep();
+}
+
+// STEP 0: Pick your egg
+function stepPickEgg() {
+  gameEl.innerHTML = `
+    <div class="progress-dots">
+      <div class="dot active"></div><div class="dot"></div><div class="dot"></div>
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+    <h1>Step 1: Choose Your Egg</h1>
+    <p class="narrator">Every egg has a personality. Choose wisely... or don't.</p>
+    <div class="choices">
+      <button class="choice-btn" onclick="pickEgg('confident', '😎')">
+        <span class="emoji">🥚😎</span>
+        The Confident Egg
+        <br><small>"I was BORN to be fried"</small>
+      </button>
+      <button class="choice-btn" onclick="pickEgg('nervous', '😰')">
+        <span class="emoji">🥚😰</span>
+        The Nervous Egg
+        <br><small>"Please be gentle..."</small>
+      </button>
+      <button class="choice-btn" onclick="pickEgg('angry', '😤')">
+        <span class="emoji">🥚😤</span>
+        The Angry Egg
+        <br><small>"TRY ME. I DARE YOU."</small>
+      </button>
+      <button class="choice-btn" onclick="pickEgg('philosopher', '🧐')">
+        <span class="emoji">🥚🧐</span>
+        The Philosopher Egg
+        <br><small>"But what IS cooking, really?"</small>
+      </button>
+    </div>
+  `;
+}
+
+function pickEgg(personality, mood) {
+  state.eggMood = mood;
+  state.eggPersonality = personality;
+  state.totalScore += 10;
+  
+  const reactions = {
+    confident: `${state.eggName} flexes. An egg flexing is disturbing but impressive.`,
+    nervous: `${state.eggName} trembles slightly. You feel a pang of guilt.`,
+    angry: `${state.eggName} head-butts your hand. It hurts... emotionally.`,
+    philosopher: `${state.eggName} asks "If I'm cooked in a forest and no one eats me, was I ever truly breakfast?"`
+  };
+  
+  state.commentary.push(reactions[personality]);
+  spawnParticles(['🥚']);
+  nextStep();
+}
+
+// STEP 1: Motivate the egg
+function stepMotivateEgg() {
+  const eggDialogue = {
+    confident: "Let's DO this! Fry me up, buttercup! 💪",
+    nervous: "W-wait, can we talk about this first? 😰",
+    angry: "You think a pan scares me?! I'VE SEEN THINGS! 😤",
+    philosopher: "To be cooked or not to be cooked... that is the question. 🤔"
+  };
+
+  gameEl.innerHTML = `
+    <div class="progress-dots">
+      <div class="dot done"></div><div class="dot active"></div><div class="dot"></div>
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+    <h1>Step 2: Motivate Your Egg</h1>
+    <div class="egg-stage">
+      <div class="egg-body">
+        <div class="egg-face">${state.eggMood}</div>
+      </div>
+    </div>
+    <div class="speech-bubble">"${eggDialogue[state.eggPersonality]}"<br>- ${state.eggName}</div>
+    <p class="narrator">What do you say to ${state.eggName}?</p>
+    <div class="choices">
+      <button class="choice-btn" onclick="motivateEgg('encourage')">
+        <span class="emoji">🤗</span>
+        "You're going to be delicious!"
+      </button>
+      <button class="choice-btn" onclick="motivateEgg('lie')">
+        <span class="emoji">😬</span>
+        "We're just going to the spa..."
+      </button>
+      <button class="choice-btn" onclick="motivateEgg('honest')">
+        <span class="emoji">😐</span>
+        "I'm going to eat you."
+      </button>
+      <button class="choice-btn" onclick="motivateEgg('song')">
+        <span class="emoji">🎵</span>
+        Sing a lullaby
+      </button>
+    </div>
+  `;
+}
+
+function motivateEgg(method) {
+  const reactions = {
+    encourage: {
+      text: `${state.eggName} blushes. Can eggs blush? This one does.`,
+      mood: '😊',
+      score: 15,
+      particles: ['❤️', '✨']
+    },
+    lie: {
+      text: `${state.eggName} gets excited about the "spa." You monster.`,
+      mood: '🤩',
+      score: 5,
+      particles: ['💆', '🧖', '😈']
+    },
+    honest: {
+      text: `${state.eggName} respects your honesty. There's an awkward silence.`,
+      mood: '😶',
+      score: 10,
+      particles: ['💀', '😶']
+    },
+    song: {
+      text: `You sing "Egg-baby" to the tune of "Hey Jude." ${state.eggName} weeps tears of yolk.`,
+      mood: '🥹',
+      score: 20,
+      particles: ['🎵', '🎶', '🎤', '😢']
+    }
+  };
+
+  const r = reactions[method];
+  state.eggMood = r.mood;
+  state.totalScore += r.score;
+  state.commentary.push(r.text);
+  spawnParticles(r.particles);
+  nextStep();
+}
+
+// STEP 2: Crack the egg
+function stepCrackEgg() {
+  gameEl.innerHTML = `
+    <div class="progress-dots">
+      <div class="dot done"></div><div class="dot done"></div><div class="dot active"></div>
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+    <h1>Step 3: Crack the Egg!</h1>
+    <div class="egg-stage">
+      <div class="egg-body">
+        <div class="egg-face">${state.eggMood}</div>
+      </div>
+    </div>
+    <div class="speech-bubble">${state.eggName} braces for impact...</div>
+    <p class="narrator">Choose your cracking technique:</p>
+    <div class="choices">
+      <button class="choice-btn" onclick="chooseCrack('gentle')">
+        <span class="emoji">🤏</span>
+        Gentle tap on counter
+        <br><small>Like a civilized person</small>
+      </button>
+      <button class="choice-btn" onclick="chooseCrack('karate')">
+        <span class="emoji">🥋</span>
+        Karate chop
+        <br><small>HIIII-YAH!</small>
+      </button>
+      <button class="choice-btn" onclick="chooseCrack('headbutt')">
+        <span class="emoji">🤕</span>
+        Headbutt it
+        <br><small>Assert dominance</small>
+      </button>
+      <button class="choice-btn" onclick="chooseCrack('persuade')">
+        <span class="emoji">🗣️</span>
+        Ask it to open
+        <br><small>Consent is important</small>
+      </button>
+    </div>
+  `;
+}
+
+function chooseCrack(method) {
+  state.crackMethod = method;
+  nextStep();
+}
+
+// STEP 3: Crack mini-game
+function stepCrackMiniGame() {
+  let instruction = '';
+  let buttonLabel = '';
+  
+  switch(state.crackMethod) {
+    case 'gentle':
+      instruction = 'Click gently... but not TOO gently!';
+      buttonLabel = '🤏 TAP';
+      break;
+    case 'karate':
+      instruction = 'MASH THE BUTTON! SHOW NO MERCY!';
+      buttonLabel = '👊 CHOP!';
+      break;
+    case 'headbutt':
+      instruction = 'SMASH YOUR FACE INTO THE BUTTON!<br>(Please just click it)';
+      buttonLabel = '🤕 BONK';
+      break;
+    case 'persuade':
+      instruction = 'Click to say nice things to the egg';
+      buttonLabel = '🗣️ "Please?"';
+      break;
+  }
+
+  state.crackClicks = 0;
+  state.crackTarget = state.crackMethod === 'karate' ? 20 : 
+                      state.crackMethod === 'persuade' ? 8 : 10;
+  state.crackTimeLeft = state.crackMethod === 'karate' ? 4 : 5;
+
+  gameEl.innerHTML = `
+    <h1>CRACK IT!</h1>
+    <div class="egg-stage" id="crackEgg" style="animation: none;">
+      <div class="egg-body">
+        <div class="egg-face">${state.eggMood}</div>
+      </div>
+    </div>
+    <p class="flip-instruction" id="crackInstruction">${instruction}</p>
+    <div class="timer-bar"><div class="timer-fill" id="crackTimer" style="width:100%"></div></div>
+    <p>Clicks: <span id="crackCount">0</span> / ${state.crackTarget}</p>
+    <button class="mash-btn" id="crackBtn" onclick="crackClick()">${buttonLabel}</button>
+    <div id="crackCommentary"></div>
+  `;
+
+  const persuadeLines = [
+    "Please open up?", "Pretty please?", "I'll be gentle!", 
+    "You're so beautiful!", "Think of the children!", 
+    "I promise it won't hurt!", "Do it for breakfast!",
+    "JUST OPEN ALREADY!"
+  ];
+
+  window.crackInterval = setInterval(() => {
+    state.crackTimeLeft -= 0.1;
+    const pct = (state.crackTimeLeft / (state.crackMethod === 'karate' ? 4 : 5)) * 100;
+    const timer = document.getElementById('crackTimer');
+    if (timer) timer.style.width = pct + '%';
+    
+    if (state.crackTimeLeft <= 0) {
+      clearInterval(window.crackInterval);
+      finishCrack();
+    }
+  }, 100);
+
+  window.persuadeIndex = 0;
+  window.persuadeLines = persuadeLines;
+}
+
+function crackClick() {
+  state.crackClicks++;
+  document.getElementById('crackCount').textContent = state.crackClicks;
+  
+  const egg = document.getElementById('crackEgg');
+  egg.style.animation = 'shake 0.2s';
+  setTimeout(() => egg.style.animation = 'none', 200);
+
+  if (state.crackMethod === 'persuade') {
+    const line = window.persuadeLines[Math.min(window.persuadeIndex, window.persuadeLines.length - 1)];
+    document.getElementById('crackCommentary').innerHTML = 
+      `<div class="commentary">You: "${line}"</div>`;
+    window.persuadeIndex++;
+  }
+
+  if (state.crackMethod === 'headbutt') {
+    const ouch = ['OW!', 'OOF!', 'WHY?!', 'MY HEAD!', 'WORTH IT!', '*crack*', 'BONK!'];
+    document.getElementById('crackCommentary').innerHTML = 
+      `<div class="commentary">${ouch[Math.floor(Math.random() * ouch.length)]}</div>`;
+  }
+
+  if (state.crackClicks >= state.crackTarget) {
+    clearInterval(window.crackInterval);
+    finishCrack();
+  }
+}
+
+function finishCrack() {
+  const success = state.crackClicks >= state.crackTarget;
+  const perfect = state.crackClicks >= state.crackTarget && state.crackTimeLeft > 1;
+  
+  let text, score, mood;
+  
+  if (state.crackMethod === 'persuade' && success) {
+    text = `${state.eggName} opens voluntarily! "Fine, but only because you asked nicely."`;
+    mood = '🫠';
+    score = 25;
+  } else if (state.crackMethod === 'headbutt' && success) {
+    text = `The egg cracks! So does your dignity. You have egg on your face. Literally.`;
+    mood = '💫';
+    score = 15;
+  } else if (state.crackMethod === 'karate' && success) {
+    text = `PERFECT CHOP! The egg splits cleanly! Your sensei would be proud.`;
+    mood = '😵';
+    score = 20;
+  } else if (success) {
+    text = `A clean crack! ${state.eggName} slides out gracefully. Elegant.`;
+    mood = '🫠';
+    score = 20;
+  } else {
+    text = `You... didn't quite crack it. ${state.eggName} laughs at you. Shell fragments everywhere.`;
+    mood = '😂';
+    score = 5;
+    state.commentary.push('Shell fragments detected in the egg. +Crunch!');
+  }
+
+  state.totalScore += score;
+  state.eggMood = mood;
+  state.commentary.push(text);
+  spawnParticles(success ? ['💥', '🥚', '✨'] : ['😅', '🥚', '💔']);
+
+  gameEl.innerHTML = `
+    <div class="egg-stage">
+      <div class="egg-body cracked">
+        <div class="egg-face">${mood}</div>
+      </div>
+    </div>
+    <div class="speech-bubble">${text}</div>
+    <p class="score-display">+${score} points!</p>
+    <div class="choices">
+      <button class="choice-btn" onclick="nextStep()">
+        <span class="emoji">👨‍🍳</span> Continue Cooking!
+      </button>
+    </div>
+  `;
+}
+
+// STEP 4: Choose cooking method
+function stepChooseCookMethod() {
+  gameEl.innerHTML = `
+    <div class="progress-dots">
+      <div class="dot done"></div><div class="dot done"></div><div class="dot done"></div>
+      <div class="dot active"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+    <h1>Step 4: Cook It!</h1>
+    <div class="egg-stage">
+      <div class="egg-body cracked">
+        <div class="egg-face">${state.eggMood}</div>
+      </div>
+    </div>
+    <p class="narrator">How shall we cook ${state.eggName}?</p>
+    <div class="choices">
+      <button class="choice-btn" onclick="chooseCook('fry')">
+        <span class="emoji">🍳</span>
+        Classic Fry
+        <br><small>Pan + butter = magic</small>
+      </button>
+      <button class="choice-btn" onclick="chooseCook('flamethrower')">
+        <span class="emoji">🔥</span>
+        Flamethrower
+        <br><small>For the impatient chef</small>
+      </button>
+      <button class="choice-btn" onclick="chooseCook('microwave')">
+        <span class="emoji">📡</span>
+        Microwave
+        <br><small>Living dangerously</small>
+      </button>
+      <button class="choice-btn" onclick="chooseCook('sunlight')">
+        <span class="emoji">☀️</span>
+        Leave in sunlight
+        <br><small>Takes 47 years. You have time.</small>
+      </button>
+      <button class="choice-btn" onclick="chooseCook('stare')">
+        <span class="emoji">👁️</span>
+        Stare at it intensely
+        <br><small>Maybe it'll cook itself</small>
+      </button>
+      <button class="choice-btn" onclick="chooseCook('compliment')">
+        <span class="emoji">💕</span>
+        Cook with love
+        <br><small>Compliment it until warm</small>
+      </button>
+    </div>
+  `;
+}
+
+function chooseCook(method) {
+  state.cookMethod = method;
+  nextStep();
+}
+
+// STEP 5: Cooking mini-game
+function stepCookMiniGame() {
+  state.doneness = 0;
+  state.cookingDone = false;
+
+  const methodInfo = {
+    fry: { emoji: '🍳', fire: '🔥🔥🔥', speed: 2, label: 'FLIP THE EGG!', btn: '🍳 FLIP!' },
+    flamethrower: { emoji: '🔥', fire: '🔥🔥🔥🔥🔥🔥🔥', speed: 8, label: 'CONTROL THE FLAMES!', btn: '🧯 CONTROL!' },
+    microwave: { emoji: '📡', fire: '⚡⚡⚡', speed: 5, label: 'WATCH THE TIMER!', btn: '🛑 STOP!' },
+    sunlight: { emoji: '☀️', fire: '🌤️', speed: 0.3, label: 'WAIT... KEEP WAITING...', btn: '⏰ WAIT FASTER' },
+    stare: { emoji: '👁️', fire: '', speed: 0.1, label: 'STARE HARDER!', btn: '👁️ STARE!' },
+    compliment: { emoji: '💕', fire: '❤️🧡💛', speed: 1.5, label: 'SAY NICE THINGS!', btn: '💬 COMPLIMENT!' }
+  };
+
+  const info = methodInfo[state.cookMethod];
+
+  const compliments = [
+    "You're egg-cellent!", "Looking golden!", "Sizzling hot!",
+    "You beautiful breakfast!", "Gordon Ramsay wishes!", 
+    "Magnifique! 🤌", "Chef's kiss!", "Perfection!"
+  ];
+
+  window.complimentIndex = 0;
+  window.compliments = compliments;
+
+  gameEl.innerHTML = `
+    <h1>${info.label}</h1>
+    <div class="cooking-area">
+      <div id="cookEmoji" style="font-size:4em;margin:10px;">${info.emoji}</div>
+      <div class="timer-bar"><div class="timer-fill" id="cookProgress" style="width:0%;background:linear-gradient(90deg,#f1c40f,#e67e22,#e74c3c)"></div></div>
+      <p>Doneness: <span id="donenessLabel">Raw 🤢</span></p>
+      <p style="font-size:2em" id="fireDisplay">${info.fire}</p>
+      <div id="cookFeedback" class="narrator"></div>
+    </div>
+    <button class="mash-btn" id="cookBtn" onclick="cookAction()">${info.btn}</button>
+    <p class="narrator" id="cookTip">Get to the green zone! Don't overcook!</p>
+  `;
+
+  window.cookInterval = setInterval(() => {
+    if (state.cookingDone) return;
+
+    // Auto-increase heat for some methods
+    if (['flamethrower', 'microwave'].includes(state.cookMethod)) {
+      state.doneness += info.speed * 0.1;
+    }
+
+    updateDoneness();
+
+    if (state.doneness >= 100) {
+      clearInterval(window.cookInterval);
+      state.cookingDone = true;
+      finishCooking();
+    }
+  }, 100);
+}
+
+function cookAction() {
+  if (state.cookingDone) return;
+
+  const increments = {
+    fry: 8,
+    flamethrower: -5,
+    microwave: 0,
+    sunlight: 3,
+    stare: 2,
+    compliment: 6
+  };
+
+  if (state.cookMethod === 'microwave') {
+    // Stop the microwave
+    state.cookingDone = true;
+    clearInterval(window.cookInterval);
+    finishCooking();
+    return;
+  }
+
+  if (state.cookMethod === 'flamethrower') {
+    state.doneness = Math.max(0, state.doneness + increments.flamethrower);
+  } else {
+    state.doneness += increments[state.cookMethod];
+  }
+
+  if (state.cookMethod === 'compliment') {
+    const c = window.compliments[window.complimentIndex % window.compliments.length];
+    document.getElementById('cookFeedback').innerHTML = `<div class="commentary">"${c}"</div>`;
+    window.complimentIndex++;
+    spawnParticles(['❤️', '💕', '✨'], 3);
+  }
+
+  if (state.cookMethod === 'stare') {
+    const stares = ['👁️👁️', '👁️‍🗨️👁️‍🗨️', '🔍🔍', '👀👀', '😳😳'];
+    document.getElementById('cookFeedback').innerHTML = `<div class="commentary">${stares[Math.floor(Math.random()*stares.length)]} *staring intensifies*</div>`;
+  }
+
+  if (state.cookMethod === 'fry') {
+    document.getElementById('cookEmoji').style.animation = 'spin 0.3s';
+    setTimeout(() => {
+      const el = document.getElementById('cookEmoji');
+      if (el) el.style.animation = 'none';
+    }, 300);
+    spawnParticles(['🧈', '💨'], 3);
+  }
+
+  if (state.cookMethod === 'sunlight') {
+    const waits = ['*tumbleweed rolls by*', '*crickets chirping*', '*checking watch*', '*growing a beard*', 'Is it done yet?', '*existential crisis*'];
+    document.getElementById('cookFeedback').innerHTML = `<div class="commentary">${waits[Math.floor(Math.random()*waits.length)]}</div>`;
+  }
+
+  updateDoneness();
+
+  if (state.doneness >= 100) {
+    clearInterval(window.cookInterval);
+    state.cookingDone = true;
+    finishCooking();
+  }
+}
+
+function updateDoneness() {
+  const bar = document.getElementById('cookProgress');
+  const label = document.getElementById('donenessLabel');
+  if (!bar || !label) return;
+
+  bar.style.width = Math.min(state.doneness, 100) + '%';
+
+  if (state.doneness < 20) label.textContent = 'Raw 🤢';
+  else if (state.doneness < 40) label.textContent = 'Barely warm 🥶';
+  else if (state.doneness < 55) label.textContent = 'Getting there... 🤔';
+  else if (state.doneness < 70) label.textContent = '✨ PERFECT! ✨';
+  else if (state.doneness < 85) label.textContent = 'A bit crispy 😬';
+  else if (state.doneness < 95) label.textContent = 'Overdone! 😰';
+  else label.textContent = 'CHARCOAL! ☠️';
+
+  // Color the bar
+  if (state.doneness >= 55 && state.doneness < 70) {
+    bar.style.background = 'linear-gradient(90deg, #2ecc71, #27ae60)';
+  } else if (state.doneness >= 85) {
+    bar.style.background = 'linear-gradient(90deg, #e74c3c, #c0392b)';
+  }
+}
+
+function finishCooking() {
+  let text, score, eggClass;
+
+  if (state.doneness >= 55 && state.doneness < 70) {
+    text = `PERFECTLY COOKED! ${state.eggName} looks gorgeous! Chef's kiss! 🤌`;
+    score = 30;
+    eggClass = 'cooked';
+    state.eggMood = '😋';
+    spawnParticles(['⭐', '✨', '🌟', '👨‍🍳', '🤌'], 20);
+  } else if (state.doneness < 30) {
+    text = `That's... that's still raw. ${state.eggName} is technically still alive.`;
+    score = 5;
+    eggClass = 'cracked';
+    state.eggMood = '🥶';
+    spawnParticles(['🤢', '🥶', '🦠']);
+  } else if (state.doneness < 55) {
+    text = `Undercooked! The yolk is running away. Literally running. It has legs now.`;
+    score = 15;
+    eggClass = 'cracked';
+    state.eggMood = '🏃';
+    spawnParticles(['🏃', '💨', '🍳']);
+  } else if (state.doneness < 85) {
+    text = `A little overdone but ${state.eggName} is... edible. Probably.`;
+    score = 20;
+    eggClass = 'cooked';
+    state.eggMood = '😅';
+    spawnParticles(['😅', '🍳']);
+  } else {
+    text = `${state.eggName} is now a hockey puck. The smoke alarm is crying. Your ancestors weep.`;
+    score = 5;
+    eggClass = 'burnt';
+    state.eggMood = '💀';
+    spawnParticles(['💀', '☠️', '🔥', '💨', '😭'], 20);
+  }
+
+  if (state.cookMethod === 'stare') {
+    text += ' (You also now need glasses.)';
+    score += 5;
+  }
+  if (state.cookMethod === 'compliment') {
+    text += ` ${state.eggName} has never felt more beautiful.`;
+    score += 5;
+  }
+  if (state.cookMethod === 'sunlight') {
+    text += ` It took 3 weeks but hey, it's "organic."`;
+    score += 5;
+  }
+
+  state.totalScore += score;
+  state.commentary.push(text);
+
+  gameEl.innerHTML = `
+    <div class="egg-stage" style="animation:none">
+      <div class="egg-body ${eggClass}">
+        <div class="egg-face">${state.eggMood}</div>
+      </div>
+    </div>
+    <div class="speech-bubble">${text}</div>
+    <p class="score-display">+${score} points!</p>
+    <div class="choices">
+      <button class="choice-btn" onclick="nextStep()">
+        <span class="emoji">🧂</span> Add Seasoning!
+      </button>
+    </div>
+  `;
+}
+
+// STEP 6: Seasoning
+function stepSeasoning() {
+  state.selectedIngredients = [];
+
+  gameEl.innerHTML = `
+    <div class="progress-dots">
+      <div class="dot done"></div><div class="dot done"></div><div class="dot done"></div>
+      <div class="dot done"></div><div class="dot active"></div><div class="dot"></div>
+    </div>
+    <h1>Step 5: Season It!</h1>
+    <p class="narrator">Pick up to 3 seasonings. Choose... wisely? Or chaotically?</p>
+    <div class="ingredient-shelf" id="ingredients">
+      <div class="ingredient" onclick="toggleIngredient(this, 'salt')" data-name="salt">🧂<br><small>Salt</small></div>
+      <div class="ingredient" onclick="toggleIngredient(this, 'pepper')" data-name="pepper">🌶️<br><small>Pepper</small></div>
+      <div class="ingredient" onclick="toggleIngredient(this, 'ketchup')" data-name="ketchup">🍅<br><small>Ketchup</small></div>
+      <div class="ingredient" onclick="toggleIngredient(this, 'chocolate')" data-name="chocolate">🍫<br><small>Chocolate</small></div>
+      <div class="ingredient" onclick="toggleIngredient(this, 'glitter')" data-name="glitter">✨<br><small>Glitter</small></div>
+      <div class="ingredient" onclick="toggleIngredient(this, 'tears')" data-name="tears">😢<br><small>Your tears</small></div>
+      <div class="ingredient" onclick="toggleIngredient(this, 'cheese')" data-name="cheese">🧀<br><small>Cheese</small></div>
+      <div class="ingredient" onclick="toggleIngredient(this, 'icecream')" data-name="icecream">🍦<br><small>Ice cream</small></div>
+    </div>
+    <p id="selectedCount">Selected: 0/3</p>
+    <div class="choices">
+      <button class="choice-btn" onclick="confirmSeasoning()">
+        <span class="emoji">✅</span> Done Seasoning!
+      </button>
+    </div>
+  `;
+}
+
+function toggleIngredient(el, name) {
+  if (el.classList.contains('selected')) {
+    el.classList.remove('selected');
+    state.selectedIngredients = state.selectedIngredients.filter(i => i !== name);
+  } else if (state.selectedIngredients.length < 3) {
+    el.classList.add('selected');
+    state.selectedIngredients.push(name);
+    spawnParticles([el.textContent.split('\n')[0]], 3);
+  }
+  document.getElementById('selectedCount').textContent = `Selected: ${state.selectedIngredients.length}/3`;
+}
+
+function confirmSeasoning() {
+  const s = state.selectedIngredients;
+  let text = '';
+  let score = 0;
+
+  if (s.length === 0) {
+    text = `No seasoning? ${state.eggName} is offended. "Am I not worth SALT to you?!"`;
+    score = 5;
+  } else if (s.includes('glitter') && s.includes('tears')) {
+    text = `Glitter and tears? This isn't breakfast, it's a Tuesday night. ${state.eggName} sparkles sadly.`;
+    score = 20;
+  } else if (s.includes('chocolate') && s.includes('icecream')) {
+    text = `Chocolate and ice cream on an egg? You're either a genius or need help. Probably both.`;
+    score = 15;
+  } else if (s.includes('salt') && s.includes('pepper')) {
+    text = `Salt and pepper! Classic! ${state.eggName} nods approvingly. "Finally, some culture."`;
+    score = 25;
+  } else if (s.includes('glitter')) {
+    text = `${state.eggName} is now a GLAMOROUS egg. It sparkles. It shines. It's FABULOUS. 💅`;
+    score = 20;
+  } else if (s.includes('tears')) {
+    text = `Your tears add a salty, existential flavor. ${state.eggName} pats you on the back.`;
+    score = 15;
+  } else if (s.includes('ketchup')) {
+    text = `Ketchup on eggs? Half the internet just got angry. The other half is cheering.`;
+    score = 15;
+  } else {
+    text = `An interesting combo! ${state.eggName} looks confused but trusts the process.`;
+    score = 15;
+  }
+
+  state.totalScore += score;
+  state.commentary.push(text);
+  
+  gameEl.innerHTML = `
+    <div class="egg-stage" style="animation:none">
+      <div class="egg-body ${state.doneness >= 85 ? 'burnt' : 'cooked'}">
+        <div class="egg-face">${state.eggMood}</div>
+      </div>
+    </div>
+    <div class="speech-bubble">${text}</div>
+    <p>Toppings: ${s.length > 0 ? s.map(i => {
+      const emojiMap = { salt:'🧂', pepper:'🌶️', ketchup:'🍅', chocolate:'🍫', glitter:'✨', tears:'😢', cheese:'🧀', icecream:'🍦' };
+      return emojiMap[i];
+    }).join(' ') : '(nothing, you monster)'}</p>
+    <p class="score-display">+${score} points!</p>
+    <div class="choices">
+      <button class="choice-btn" onclick="nextStep()">
+        <span class="emoji">🍽️</span> Plate it!
+      </button>
+    </div>
+  `;
+}
+
+// STEP 7: Plating
+function stepPlating() {
+  gameEl.innerHTML = `
+    <div class="progress-dots">
+      <div class="dot done"></div><div class="dot done"></div><div class="dot done"></div>
+      <div class="dot done"></div><div class="dot done"></div><div class="dot active"></div>
+    </div>
+    <h1>Step 6: Plating!</h1>
+    <p class="narrator">Presentation is everything. Even if the food is terrible.</p>
+    <div class="choices">
+      <button class="choice-btn" onclick="choosePlate('fancy')">
+        <span class="emoji">🍽️</span>
+        Fine dining plate
+        <br><small>With a parsley garnish, obviously</small>
+      </button>
+      <button class="choice-btn" onclick="choosePlate('frisbee')">
+        <span class="emoji">🥏</span>
+        A frisbee
+        <br><small>Dual purpose!</small>
+      </button>
+      <button class="choice-btn" onclick="choosePlate('hands')">
+        <span class="emoji">🤲</span>
+        Your bare hands
+        <br><small>Plates are for the weak</small>
+      </button>
+      <button class="choice-btn" onclick="choosePlate('shoe')">
+        <span class="emoji">👟</span>
+        An old shoe
+        <br><small>Gordon Ramsay is typing...</small>
+      </button>
+    </div>
+  `;
+}
+
+function choosePlate(plate) {
+  const reactions = {
+    fancy: {
+      text: `Ooh la la! ${state.eggName} is served on fine china with a micro-herb garnish. You even did the sauce swoosh. Very "deconstructed breakfast."`,
+      score: 20,
+      emoji: '🍽️✨',
+      particles: ['🤌', '✨', '🥂', '👨‍🍳']
+    },
+    frisbee: {
+      text: `${state.eggName} is served on a frisbee! Your dog is confused. Your guests are concerned. But you? You're an INNOVATOR.`,
+      score: 15,
+      emoji: '🥏🍳',
+      particles: ['🥏', '🐕', '❓']
+    },
+    hands: {
+      text: `You serve ${state.eggName} in your BARE HANDS. It's hot. You're screaming. This is fine. Everything is fine. 🙂🔥`,
+      score: 10,
+      emoji: '🤲🔥',
+      particles: ['🔥', '😱', '🤲', '💨']
+    },
+    shoe: {
+      text: `An old shoe. You served breakfast in an OLD SHOE. ${state.eggName} files for a restraining order. Gordon Ramsay has sent a hitman.`,
+      score: 25,
+      emoji: '👟🍳',
+      particles: ['👟', '🤮', '😡', '👨‍🍳']
+    }
+  };
+
+  const r = reactions[plate];
+  state.totalScore += r.score;
+  state.commentary.push(r.text);
+  spawnParticles(r.particles, 15);
+
+  gameEl.innerHTML = `
+    <div style="font-size:5em;margin:20px;">${r.emoji}</div>
+    <div class="speech-bubble">${r.text}</div>
+    <p class="score-display">+${r.score} points!</p>
+    <div class="choices">
+      <button class="choice-btn" onclick="nextStep()">
+        <span class="emoji">⭐</span> See Results!
+      </button>
+    </div>
+  `;
+}
+
+// STEP 8: Final Results
+function stepResult() {
+  const maxScore = 130;
+  const pct = Math.round((state.totalScore / maxScore) * 100);
+  
+  let rating, ratingEmoji, ratingText, stars;
+
+  if (pct >= 85) {
+    rating = 'MASTER CHEF';
+    ratingEmoji = '👨‍🍳👑';
+    ratingText = `Incredible! ${state.eggName} would be honored to be eaten by you. If eggs could feel honor. Which they can't. Because they're eggs.`;
+    stars = '⭐⭐⭐⭐⭐';
+    spawnParticles(['🏆', '👑', '⭐', '🌟', '✨', '🎉', '🎊'], 30);
+  } else if (pct >= 65) {
+    rating = 'DECENT COOK';
+    ratingEmoji = '👍🍳';
+    ratingText = `Not bad! ${state.eggName} rates you 7/10. "Would be cooked by again." - ${state.eggName}, probably.`;
+    stars = '⭐⭐⭐⭐';
+    spawnParticles(['👍', '🍳', '⭐'], 15);
+  } else if (pct >= 45) {
+    rating = 'NEEDS PRACTICE';
+    ratingEmoji = '😬🍳';
+    ratingText = `Well... you tried. ${state.eggName} is filing a complaint with the Breakfast Bureau. Your toaster is embarrassed to know you.`;
+    stars = '⭐⭐⭐';
+    spawnParticles(['😬', '📝', '🍳'], 10);
+  } else if (pct >= 25) {
+    rating = 'KITCHEN HAZARD';
+    ratingEmoji = '🚨🧯';
+    ratingText = `The fire department has been notified. ${state.eggName}'s family is suing. Your kitchen has PTSD. Please step away from the stove.`;
+    stars = '⭐⭐';
+    spawnParticles(['🚨', '🧯', '🚒', '😱'], 15);
+  } else {
+    rating = 'BIOHAZARD';
+    ratingEmoji = '☢️💀';
+    ratingText = `What you created isn't food. It's a war crime. ${state.eggName} has transcended beyond breakfast into something science cannot explain. The CDC has quarantined your kitchen.`;
+    stars = '⭐';
+    spawnParticles(['☢️', '💀', '🧪', '🚨', '👽'], 20);
+  }
+
+  gameEl.innerHTML = `
+    <div class="result-card">
+      <h2>🍳 BREAKFAST REPORT CARD 🍳</h2>
+      <div style="font-size:4em;margin:15px;">${ratingEmoji}</div>
+      <h2 style="color:#d35400">${rating}</h2>
+      <div class="stars">${stars}</div>
+      <p class="score-display">Score: ${state.totalScore} / ${maxScore} (${pct}%)</p>
+      <p style="margin:15px 0;font-size:1.1em;">${ratingText}</p>
+      <hr style="margin:20px 0;border-color:#eee">
+      <h3>📋 ${state.eggName}'s Journey:</h3>
+      <div style="text-align:left;margin:15px 0;">
+        ${state.commentary.map(c => `<p style="margin:8px 0;padding:8px;background:#f8f9fa;border-radius:8px;font-size:0.95em;">📝 ${c}</p>`).join('')}
+      </div>
+    </div>
+    <div class="choices">
+      <button class="choice-btn" onclick="location.reload()">
+        <span class="emoji">🔄</span>
+        Cook Another Egg!
+        <br><small>They're not gonna cook themselves.<br>...or ARE they? 🤔</small>
+      </button>
+    </div>
+    <p class="narrator" style="margin-top:20px;">
+      🥚 Thank you for playing Egg Cooking Simulator 3000! 🥚<br>
+      No eggs were harmed. ${state.eggName} is in a better place now.<br>
+      (Your stomach. ${state.eggName} is in your stomach.)
+    </p>
+  `;
+}
+</script>
+
+</body>
+</html>
